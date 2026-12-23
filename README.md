@@ -1,31 +1,34 @@
 # NovaXML
 
-Dashboard analisis Mobile Legends dengan tema gelap biru-sian.
+Dashboard komunitas Mobile Legends dengan backend Node.js, UI responsif, statistik hero publik, dan patch notes dinamis.
 
-## Fitur yang sudah dibuat
-- Dashboard statistik win rate, pick rate, dan ban rate berdasarkan filter rank dan periode.
-- Hero Database dari endpoint publik, pencarian nama/role, dan detail skill serta relasi hero.
-- Season 43 Patch 2.2.38: daftar 27 buff, 7 nerf, dan 6 adjustment.
-- Combo Meta berisi contoh komposisi, kelebihan, kekurangan, dan counterplay umum.
-- Analisis koleksi manual yang berjalan lokal di browser.
-- Backend Express, cache dua menit, fallback host API, dan pembatasan endpoint proxy.
+## Fitur
+- Statistik win rate, pick rate, dan ban rate dengan filter rank dan periode.
+- Katalog hero publik dengan pencarian nama/role dan detail hero.
+- Patch Center membaca daftar versi dan perubahan hero dari endpoint patch notes.
+- Combo Meta editorial dengan kelebihan dan kekurangan yang diberi label sebagai panduan umum.
+- Collection Analysis lokal di browser.
+- Pemeriksaan backend dan pemeriksaan koneksi provider secara terpisah.
+- Cache API 2 menit dan fallback host provider.
 
-## Sumber data dan API key
-NovaXML memakai **Rone Arena API** (`arena.rone.dev`) untuk data hero dan statistik publik. Dokumentasi penyedia menyatakan endpoint publik tidak membutuhkan API key dari pengguna. Tidak ada API key resmi Moonton yang perlu ditempelkan ke frontend. API provider bisa sewaktu-waktu tidak tersedia atau mengembalikan error; dashboard akan menampilkan pesan error, bukan mengarang data.
+## API dan keamanan
+Menggunakan Rone Arena API, layanan komunitas tidak resmi. Endpoint data publik tidak memerlukan API key pengguna. NovaXML tidak meminta password, OTP, kode verifikasi, atau token akun. Player Lookup pribadi sengaja tidak diaktifkan.
 
-User endpoints seperti profil, statistik pribadi, dan match history membutuhkan autentikasi dengan kode verifikasi dalam game dan JWT. Fitur tersebut sengaja tidak diaktifkan; NovaXML tidak meminta atau menyimpan kode verifikasi, password, atau token akun.
-
-Kredit data: **Data from Rone Arena API. Game data © Moonton.** Proyek ini tidak resmi dan tidak berafiliasi dengan Moonton. Patuhi ketentuan penggunaan API penyedia.
+Kredit: Data from Rone Arena API. Game data © Moonton. NovaXML tidak berafiliasi dengan Moonton. Patuhi ketentuan penggunaan API penyedia, termasuk batas request dan aturan penggunaan komersial.
 
 ## Jalankan lokal
 1. Gunakan Node.js 18 atau lebih baru.
 2. Jalankan `npm install`.
-3. Salin `.env.example` menjadi `.env` jika ingin mengganti URL API.
+3. Opsional: salin `.env.example` ke `.env` untuk mengganti `MLBB_API_BASE`.
 4. Jalankan `npm start`.
 5. Buka `http://localhost:3000`.
 
-## Deploy
-Repository sudah menyertakan `render.yaml` untuk membuat Web Service Node.js di Render. Di Render, pilih **New → Blueprint**, hubungkan repository ini, lalu ikuti konfigurasi dari `render.yaml`. Build command `npm install`, start command `npm start`, dan health check `/api/health`. Setelah deploy selesai, Render akan memberi URL website. Port dibaca dari environment `PORT`.
+## Deploy ke Render
+1. Buka Render dan pilih **New → Blueprint**.
+2. Hubungkan repository `zyvexzen1/NovaXML`.
+3. Render membaca `render.yaml`, lalu deploy service.
+4. Setelah deploy, buka URL yang diberikan Render.
+5. Periksa `/api/health` untuk status backend dan `/api/health/upstream` untuk tes provider.
 
-## Catatan status
-Source code sudah tersedia di GitHub. Koneksi data dilakukan melalui backend saat aplikasi dijalankan. Keberhasilan respons live bergantung pada ketersediaan host Rone Arena dan belum bisa dinyatakan teruji dari repository saja. Website juga perlu di-deploy ke hosting sebelum punya URL publik aktif.
+## Status
+Source code dan konfigurasi deploy tersedia di repository. Website baru online setelah pemilik repository menghubungkannya ke hosting. Respons API live bergantung pada ketersediaan Rone Arena dan harus diverifikasi setelah deploy.
