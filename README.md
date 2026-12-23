@@ -25,7 +25,7 @@ Kredit data: **Data from Rone Arena API. Game data © Moonton.** Proyek ini tida
 5. Buka `http://localhost:3000`.
 
 ## Deploy
-Deploy sebagai aplikasi Node.js pada layanan hosting yang mendukung Node 18+. Build command tidak diperlukan; start command `npm start`. Port dibaca dari environment `PORT`.
+Repository sudah menyertakan `render.yaml` untuk membuat Web Service Node.js di Render. Di Render, pilih **New → Blueprint**, hubungkan repository ini, lalu ikuti konfigurasi dari `render.yaml`. Build command `npm install`, start command `npm start`, dan health check `/api/health`. Setelah deploy selesai, Render akan memberi URL website. Port dibaca dari environment `PORT`.
 
 ## Catatan status
 Source code sudah tersedia di GitHub. Koneksi data dilakukan melalui backend saat aplikasi dijalankan. Keberhasilan respons live bergantung pada ketersediaan host Rone Arena dan belum bisa dinyatakan teruji dari repository saja. Website juga perlu di-deploy ke hosting sebelum punya URL publik aktif.
