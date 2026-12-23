@@ -1,142 +1,188 @@
-const $ = (selector) => document.querySelector(selector);
+const $ = (s) => document.querySelector(s);
 const pages = [...document.querySelectorAll(".page")];
 const nav = [...document.querySelectorAll("nav button")];
-const heading = $("#heading");
-let allHeroes = [];
-let currentMeta = "buff";
+const titles = { overview:"Overview", heroes:"Hero Database", meta:"Patch Center", combos:"Combo Meta", account:"Collection Analysis", player:"Player Lookup" };
+let heroes = [];
+let patchRecords = [];
+let currentPatch = null;
 
-function showPage(id) {
-  pages.forEach((page) => page.classList.toggle("show", page.id === id));
-  nav.forEach((button) => button.classList.toggle("active", button.dataset.page === id));
-  heading.textContent = ({ overview:"Overview", heroes:"Hero Database", meta:"S43 Meta Center", combos:"Combo Meta", account:"Account Analysis", player:"Player Lookup" })[id] || "Overview";
+function page(id) {
+  pages.forEach((p) => p.classList.toggle("show", p.id === id));
+  nav.forEach((b) => b.classList.toggle("active", b.dataset.page === id));
+  $("#heading").textContent = titles[id] || "Overview";
 }
-nav.forEach((button) => button.addEventListener("click", () => showPage(button.dataset.page)));
-document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => showPage(button.dataset.go)));
+nav.forEach((b) => b.addEventListener("click", () => page(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => page(b.dataset.go)));
 
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+}
+function rows(payload) { return Array.isArray(payload?.records) ? payload.records : Array.isArray(payload) ? payload : []; }
+function unwrap(body) {
+  if (!body || body.code !== 0) throw new Error(body?.message || body?.detail || body?.error || "Data tidak tersedia.");
+  return body.data ?? body;
+}
 async function api(path) {
-  const response = await fetch("/api/mlbb/" + path, { headers: { accept: "application/json" } });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error || body.detail || "API request gagal.");
-  if (body.code && body.code !== 0) throw new Error(body.message || "API provider mengembalikan error.");
-  return body?.data ?? body;
+  const response = await fetch("/api/mlbb/" + path, { headers: { accept:"application/json" }, cache:"no-store" });
+  let body;
+  try { body = await response.json(); } catch { throw new Error("Respons server tidak valid."); }
+  if (!response.ok) throw new Error(body.error || body.detail || ("Request gagal: HTTP " + response.status));
+  return unwrap(body);
 }
-function records(payload) { return Array.isArray(payload?.records) ? payload.records : Array.isArray(payload) ? payload : []; }
-function heroName(item) { return item?.data?.hero?.data?.name || item?.data?.main_hero?.data?.name || item?.name || "Unknown"; }
-function heroImage(item) { return item?.data?.hero?.data?.head || item?.data?.hero?.data?.smallmap || item?.data?.main_hero?.data?.head || ""; }
-function percent(value) { const n = Number(value); return Number.isFinite(n) ? (n <= 1 ? n * 100 : n).toFixed(2) + "%" : "—"; }
-function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]); }
-
-async function loadHealth() {
+function heroName(x) {
+  return x?.data?.hero?.data?.name || x?.data?.main_hero?.data?.name || x?.data?.name || x?.name || "Unknown";
+}
+function heroImage(x) {
+  return x?.data?.hero?.data?.head || x?.data?.hero?.data?.smallmap || x?.data?.head || x?.data?.main_hero?.data?.head || "";
+}
+function pct(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? (n <= 1 ? n * 100 : n).toFixed(2) + "%" : "—";
+}
+function showError(node, error) {
+  node.innerHTML = '<div class="error">' + safe(error.message || error) + '<br><small>Periksa koneksi atau coba lagi nanti.</small></div>';
+}
+async function health() {
   try {
-    const response = await fetch("/api/health");
-    if (!response.ok) throw new Error();
+    const r = await fetch("/api/health");
+    if (!r.ok) throw new Error();
     $("#serverState").textContent = "BACKEND ONLINE";
-    $("#apiMetric").textContent = "Proxy Ready";
-    $("#apiSub").textContent = "Live data diuji saat diminta";
+    $("#apiMetric").textContent = "Backend OK";
+    $("#apiSub").textContent = "Status provider diperiksa terpisah";
   } catch {
-    $("#serverState").textContent = "SERVER ERROR";
+    $("#serverState").textContent = "BACKEND OFFLINE";
     $("#apiMetric").textContent = "Offline";
-    $("#apiSub").textContent = "Backend tidak merespons";
+    $("#apiSub").textContent = "Server tidak merespons";
+  }
+  try {
+    const r = await fetch("/api/health/upstream");
+    const data = await r.json();
+    $("#apiSub").textContent = data.ok ? "Rone Arena API tersambung" : "Provider belum tersedia";
+    $("#serverState").textContent = data.ok ? "API CONNECTED" : "API UNAVAILABLE";
+  } catch {
+    $("#apiSub").textContent = "Status provider tidak dapat diperiksa";
   }
 }
-
-async function loadRanks(target = "#topRanks") {
+async function loadRanks(target) {
   const node = $(target);
   node.innerHTML = '<div class="loading">Mengambil statistik…</div>';
-  const rank = $("#rankFilter").value;
-  const days = $("#daysFilter").value;
   try {
-    const data = await api(`heroes/rank?days=${days}&rank=${encodeURIComponent(rank)}&sort_field=win_rate&sort_order=desc&size=10&index=1&lang=id`);
-    const list = records(data);
-    if (!list.length) throw new Error("Penyedia API belum mengembalikan statistik untuk filter ini.");
-    node.innerHTML = list.map((item, index) => {
-      const d = item?.data || {};
-      const name = heroName(item);
-      const win = percent(d.main_hero_win_rate);
-      const pick = percent(d.main_hero_appearance_rate);
-      const ban = percent(d.main_hero_ban_rate);
-      const img = heroImage(item);
-      return `<div class="rankrow"><span class="ranknum">${index + 1}</span>${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy">` : '<span class="avatarblank">✦</span>'}<div class="rankname"><b>${escapeHtml(name)}</b><small>Pick ${pick} • Ban ${ban}</small></div><strong>${win}</strong></div>`;
+    const rank = $("#rankFilter").value;
+    const days = $("#daysFilter").value;
+    const data = await api("heroes/rank?days=" + days + "&rank=" + encodeURIComponent(rank) + "&sort_field=win_rate&sort_order=desc&size=10&index=1&lang=en");
+    const list = rows(data);
+    if (!list.length) throw new Error("Belum ada statistik untuk filter ini.");
+    node.innerHTML = list.map((x, i) => {
+      const d = x.data || {};
+      const name = heroName(x);
+      const image = heroImage(x);
+      return '<div class="rankrow"><span class="ranknum">' + (i + 1) + '</span>' +
+        (image ? '<img src="' + safe(image) + '" alt="" loading="lazy">' : '<span class="avatarblank">✦</span>') +
+        '<div class="rankname"><b>' + safe(name) + '</b><small>Pick ' + pct(d.main_hero_appearance_rate) + ' • Ban ' + pct(d.main_hero_ban_rate) + '</small></div><strong>' + pct(d.main_hero_win_rate) + '</strong></div>';
     }).join("");
-  } catch (error) {
-    node.innerHTML = `<div class="error">${escapeHtml(error.message)}<br><small>Coba refresh beberapa saat lagi.</small></div>`;
-  }
+  } catch (e) { showError(node, e); }
 }
-
 async function loadHeroes() {
-  $("#heroGrid").innerHTML = '<div class="loading">Memuat katalog hero…</div>';
+  const grid = $("#heroGrid");
+  grid.innerHTML = '<div class="loading">Memuat katalog hero…</div>';
   try {
-    const data = await api("heroes/positions?size=100&index=1&order=asc&lang=id");
-    allHeroes = records(data);
-    $("#heroTotal").textContent = data.total ?? allHeroes.length;
-    $("#heroStatus").textContent = `${data.total ?? allHeroes.length} HERO LOADED`;
+    const data = await api("heroes/positions?size=150&index=1&order=asc&lang=en");
+    heroes = rows(data);
+    $("#heroTotal").textContent = data.total ?? heroes.length;
+    $("#heroStatus").textContent = heroes.length + " HERO";
     renderHeroes();
-  } catch (error) {
-    $("#heroStatus").textContent = "API ERROR";
-    $("#heroGrid").innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+  } catch (e) {
+    $("#heroStatus").textContent = "API OFFLINE";
+    showError(grid, e);
   }
 }
 function renderHeroes() {
   const term = $("#heroSearch").value.trim().toLowerCase();
   const role = $("#roleFilter").value.toLowerCase();
-  const filtered = allHeroes.filter((item) => {
-    const name = heroName(item).toLowerCase();
-    const roles = (item?.data?.hero?.data?.sortid || []).map((x) => x?.data?.sort_title?.toLowerCase()).join(" ");
-    return name.includes(term) && (!role || roles.includes(role.toLowerCase()));
+  const list = heroes.filter((x) => {
+    const d = x?.data?.hero?.data || {};
+    const roles = (d.sortid || d.roadsort || []).map((r) => r?.data?.sort_title || r?.data?.road_sort_title || "").join(" ").toLowerCase();
+    return heroName(x).toLowerCase().includes(term) && (!role || roles.includes(role));
   });
-  $("#heroGrid").innerHTML = filtered.length ? filtered.map((item) => {
-    const name = heroName(item), img = heroImage(item);
-    const id = item?.data?.hero_id ?? item?.data?.hero?.data?.heroid ?? "";
-    const roles = (item?.data?.hero?.data?.sortid || []).map((x) => x?.data?.sort_title).filter(Boolean).join(" / ") || "Hero";
-    return `<button class="herocard" data-hero="${escapeHtml(name)}">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy">` : '<span class="heroempty">✦</span>'}<span><b>${escapeHtml(name)}</b><small>${escapeHtml(roles)}</small><small>ID ${escapeHtml(id)}</small></span></button>`;
+  $("#heroGrid").innerHTML = list.length ? list.map((x) => {
+    const d = x?.data?.hero?.data || {};
+    const name = heroName(x), image = heroImage(x);
+    const id = x?.data?.hero_id ?? d.heroid ?? x?.id ?? "—";
+    const roles = (d.sortid || d.roadsort || []).map((r) => r?.data?.sort_title || r?.data?.road_sort_title).filter(Boolean).join(" / ") || "Hero";
+    return '<button class="herocard" data-hero="' + safe(name) + '">' +
+      (image ? '<img src="' + safe(image) + '" alt="" loading="lazy">' : '<span class="heroempty">✦</span>') +
+      '<span><b>' + safe(name) + '</b><small>' + safe(roles) + '</small><small>ID ' + safe(id) + '</small></span></button>';
   }).join("") : '<div class="empty">Hero tidak ditemukan.</div>';
-  document.querySelectorAll("[data-hero]").forEach((button) => button.addEventListener("click", () => showHeroDetail(button.dataset.hero)));
+  document.querySelectorAll("[data-hero]").forEach((b) => b.addEventListener("click", () => heroDetail(b.dataset.hero)));
 }
-async function showHeroDetail(name) {
-  const panel = document.createElement("div");
-  panel.className = "modalback";
-  panel.innerHTML = '<div class="modal"><button class="modalclose" aria-label="Tutup">×</button><div class="loading">Memuat detail hero…</div></div>';
-  document.body.append(panel);
-  panel.addEventListener("click", (event) => { if (event.target === panel || event.target.closest(".modalclose")) panel.remove(); });
+async function heroDetail(name) {
+  const back = document.createElement("div");
+  back.className = "modalback";
+  back.innerHTML = '<div class="modal"><button class="modalclose" aria-label="Tutup">×</button><div class="loading">Memuat detail hero…</div></div>';
+  document.body.append(back);
+  back.addEventListener("click", (e) => { if (e.target === back || e.target.closest(".modalclose")) back.remove(); });
   try {
-    const data = await api("heroes/" + encodeURIComponent(name) + "?size=1&index=1&lang=id");
-    const item = records(data)[0];
-    const d = item?.data?.hero?.data || item?.data || {};
+    const data = await api("heroes/" + encodeURIComponent(name) + "?size=1&index=1&lang=en");
+    const item = rows(data)[0];
+    if (!item) throw new Error("Detail hero tidak ditemukan.");
+    const outer = item.data || {};
+    const d = outer.hero?.data || outer;
     const skills = (d.heroskilllist || []).flatMap((x) => x.skilllist || []);
-    const relation = item?.data?.relation || {};
-    const skillHtml = skills.map((s) => `<div class="skill"><b>${escapeHtml(s.skillname || "Skill")}</b><p>${escapeHtml((s.skilldesc || "").replace(/<[^>]*>/g, " ").slice(0, 360))}</p></div>`).join("");
-    panel.querySelector(".modal").innerHTML = `<button class="modalclose" aria-label="Tutup">×</button><div class="detailhead">${d.head_big || d.head ? `<img src="${escapeHtml(d.head_big || d.head)}" alt="">` : ""}<div><small class="eyebrow">HERO PROFILE</small><h2>${escapeHtml(d.name || name)}</h2><p>${escapeHtml((d.speciality || []).join(" • ") || "Mobile Legends hero")}</p></div></div><p>${escapeHtml((d.story || "").slice(0,700))}</p><h3>Skill</h3>${skillHtml || '<p>Detail skill tidak tersedia.</p>'}<h3>Relasi hero</h3><p>Strong: ${(relation.strong?.target_hero_id || []).join(", ") || "—"} · Weak: ${(relation.weak?.target_hero_id || []).join(", ") || "—"}</p><small class="source">Data from Rone Arena API.</small>`;
-  } catch (error) {
-    panel.querySelector(".modal").innerHTML = `<button class="modalclose" aria-label="Tutup">×</button><div class="error">${escapeHtml(error.message)}</div>`;
+    const skillHtml = skills.length ? skills.map((s) => '<div class="skill"><b>' + safe(s.skillname || "Skill") + '</b><p>' + safe(String(s.skilldesc || "").replace(/<[^>]*>/g, " ").slice(0, 500)) + '</p></div>').join("") : '<p>Deskripsi skill tidak disediakan endpoint ini.</p>';
+    const image = d.head_big || outer.head_big || d.head || outer.head || "";
+    back.querySelector(".modal").innerHTML = '<button class="modalclose" aria-label="Tutup">×</button>' +
+      '<div class="detailhead">' + (image ? '<img src="' + safe(image) + '" alt="">' : '') +
+      '<div><small class="eyebrow">HERO PROFILE</small><h2>' + safe(d.name || name) + '</h2><p>' + safe((d.speciality || []).join(" • ")) + '</p></div></div>' +
+      '<p>' + safe((d.story || "").slice(0, 900)) + '</p><h3>Skill</h3>' + skillHtml +
+      '<small class="source">Sumber: Rone Arena API. Data dapat berubah.</small>';
+  } catch (e) { showError(back.querySelector(".modal"), e); }
+}
+async function loadPatches() {
+  const node = $("#metaList");
+  node.innerHTML = '<div class="loading">Memuat patch notes…</div>';
+  try {
+    const data = await api("patches");
+    patchRecords = rows(data);
+    if (!patchRecords.length) throw new Error("Belum ada patch notes yang tersedia.");
+    node.innerHTML = patchRecords.slice(0, 12).map((p) =>
+      '<button class="patchcard" data-version="' + safe(p.version) + '"><span class="tag">' + safe(p.version) + '</span><b>' + safe(p.title || ("Patch " + p.version)) + '</b><small>' + (p.date ? new Date(p.date).toLocaleDateString("id-ID") : "Tanggal tidak tersedia") + '</small></button>'
+    ).join("");
+    node.querySelectorAll("[data-version]").forEach((b) => b.addEventListener("click", () => patchDetail(b.dataset.version)));
+    $("#patchStatus").textContent = "PATCH DATA LIVE";
+  } catch (e) {
+    $("#patchStatus").textContent = "API OFFLINE";
+    showError(node, e);
   }
 }
-
-const patch = {
-  buff: ["Ruby","Argus","Uranus","Lukas","Aldous","X.Borg","Silvanna","Yu Zhong","Phoveus","Edith","Arlott","Sora","Alice","Zilong","Chou","Lapu-Lapu","Jawhead","Thamuz","Minsitthar","Guinevere","Esmeralda","Terizla","Benedetta","Lancelot","Melissa","Wanwan","Natan"],
-  nerf: ["Masha","Barats","Paquito","Cici","Nolan","Obsidia","Kalea"],
-  adjust: ["Freya","Dyrroth","Sun","Fredrinn","Angela","Khufra"]
-};
-function renderMeta(type) {
-  currentMeta = type;
-  document.querySelectorAll("[data-meta]").forEach((b) => b.classList.toggle("selected", b.dataset.meta === type));
-  $("#metaList").innerHTML = patch[type].map((name) => `<div class="metaline"><span class="metaicon">${type === "buff" ? "↑" : type === "nerf" ? "↓" : "↔"}</span><b>${name}</b><small>${type === "buff" ? "Buff / scaling skill" : type === "nerf" ? "Nerf / penyesuaian kekuatan" : "Adjustment / perubahan mekanik"}</small></div>`).join("");
+async function patchDetail(version) {
+  const node = $("#patchDetail");
+  node.innerHTML = '<div class="loading">Memuat rincian patch ' + safe(version) + '…</div>';
+  try {
+    const data = await api("patches/" + encodeURIComponent(version));
+    currentPatch = data;
+    const changes = Array.isArray(data.heroes) ? data.heroes : [];
+    const counts = { buff:0, nerf:0, adjust:0, other:0 };
+    changes.forEach((x) => counts[x.change] = (counts[x.change] || 0) + 1);
+    node.innerHTML = '<div class="metaStats"><div><b>' + counts.buff + '</b><span>BUFF</span></div><div><b>' + counts.nerf + '</b><span>NERF</span></div><div><b>' + counts.adjust + '</b><span>ADJUST</span></div></div>' +
+      '<h3>' + safe(data.title || ("Patch " + version)) + '</h3>' +
+      (changes.length ? changes.map((x) => '<div class="metaline"><span class="metaicon">' + (x.change === "buff" ? "↑" : x.change === "nerf" ? "↓" : "↔") + '</span><b>' + safe(x.name) + '</b><small>' + safe(x.change || "change") + '</small></div>').join("") : '<p>Catatan ini tidak memuat daftar perubahan hero terstruktur.</p>') +
+      '<p class="source">Data patch dari catatan game yang disediakan Rone Arena API.</p>';
+  } catch (e) { showError(node, e); }
 }
-document.querySelectorAll("[data-meta]").forEach((button) => button.addEventListener("click", () => renderMeta(button.dataset.meta)));
-
+function analyzeCollection() {
+  const h = Math.max(0, Number($("#heroCount").value) || 0);
+  const s = Math.max(0, Number($("#skinCount").value) || 0);
+  const e = Math.max(0, Number($("#emblemCount").value) || 0);
+  $("#accountResult").textContent = "Koleksi: " + h + " hero • " + s + " skin • " + e + " emblem max. Ini hanya ringkasan angka yang kamu masukkan, bukan penilaian akun.";
+}
 $("#heroSearch").addEventListener("input", renderHeroes);
 $("#roleFilter").addEventListener("change", renderHeroes);
 $("#rankFilter").addEventListener("change", () => { loadRanks("#topRanks"); loadRanks("#metaLiveRanks"); });
 $("#daysFilter").addEventListener("change", () => { loadRanks("#topRanks"); loadRanks("#metaLiveRanks"); });
 $("#refreshRank").addEventListener("click", () => { loadRanks("#topRanks"); loadRanks("#metaLiveRanks"); });
-$("#analyze").addEventListener("click", () => {
-  const h = Math.max(0, Number($("#heroCount").value) || 0);
-  const s = Math.max(0, Number($("#skinCount").value) || 0);
-  const e = Math.max(0, Number($("#emblemCount").value) || 0);
-  $("#accountResult").textContent = `Koleksi tercatat: ${h} hero, ${s} skin, ${e} emblem max. Ini ringkasan input, bukan penilaian harga akun.`;
-});
-
-renderMeta("buff");
-loadHealth();
+$("#analyze").addEventListener("click", analyzeCollection);
+health();
 loadHeroes();
 loadRanks("#topRanks");
 loadRanks("#metaLiveRanks");
+loadPatches();
