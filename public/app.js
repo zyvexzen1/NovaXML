@@ -30,9 +30,9 @@ async function loadHealth() {
   try {
     const response = await fetch("/api/health");
     if (!response.ok) throw new Error();
-    $("#serverState").textContent = "SERVER ONLINE";
-    $("#apiMetric").textContent = "Ready";
-    $("#apiSub").textContent = "Rone Arena • public API";
+    $("#serverState").textContent = "BACKEND ONLINE";
+    $("#apiMetric").textContent = "Proxy Ready";
+    $("#apiSub").textContent = "Live data diuji saat diminta";
   } catch {
     $("#serverState").textContent = "SERVER ERROR";
     $("#apiMetric").textContent = "Offline";
@@ -66,7 +66,7 @@ async function loadRanks(target = "#topRanks") {
 async function loadHeroes() {
   $("#heroGrid").innerHTML = '<div class="loading">Memuat katalog hero…</div>';
   try {
-    const data = await api("heroes?size=100&index=1&order=asc&lang=id");
+    const data = await api("heroes/positions?size=100&index=1&order=asc&lang=id");
     allHeroes = records(data);
     $("#heroTotal").textContent = data.total ?? allHeroes.length;
     $("#heroStatus").textContent = `${data.total ?? allHeroes.length} HERO LOADED`;
