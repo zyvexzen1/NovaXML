@@ -2,24 +2,30 @@
 
 Dashboard analisis Mobile Legends dengan tema gelap biru-sian.
 
-## Status saat ini
-- UI responsif: Overview, Hero Database, S43 Meta Center, Combo Meta, Account Analysis, dan Player Lookup.
-- Backend Express dengan health check dan proxy GET generik.
-- Data contoh/placeholder **bukan data live resmi**. Integrasi endpoint dan format API key belum diverifikasi, sehingga fitur live belum aktif otomatis.
-- Tidak meminta password, OTP, cookie, atau kode verifikasi akun MLBB.
+## Fitur yang sudah dibuat
+- Dashboard statistik win rate, pick rate, dan ban rate berdasarkan filter rank dan periode.
+- Hero Database dari endpoint publik, pencarian nama/role, dan detail skill serta relasi hero.
+- Season 43 Patch 2.2.38: daftar 27 buff, 7 nerf, dan 6 adjustment.
+- Combo Meta berisi contoh komposisi, kelebihan, kekurangan, dan counterplay umum.
+- Analisis koleksi manual yang berjalan lokal di browser.
+- Backend Express, cache dua menit, fallback host API, dan pembatasan endpoint proxy.
+
+## Sumber data dan API key
+NovaXML memakai **Rone Arena API** (`arena.rone.dev`) untuk data hero dan statistik publik. Dokumentasi penyedia menyatakan endpoint publik tidak membutuhkan API key dari pengguna. Tidak ada API key resmi Moonton yang perlu ditempelkan ke frontend. API provider bisa sewaktu-waktu tidak tersedia atau mengembalikan error; dashboard akan menampilkan pesan error, bukan mengarang data.
+
+User endpoints seperti profil, statistik pribadi, dan match history membutuhkan autentikasi dengan kode verifikasi dalam game dan JWT. Fitur tersebut sengaja tidak diaktifkan; NovaXML tidak meminta atau menyimpan kode verifikasi, password, atau token akun.
+
+Kredit data: **Data from Rone Arena API. Game data © Moonton.** Proyek ini tidak resmi dan tidak berafiliasi dengan Moonton. Patuhi ketentuan penggunaan API penyedia.
 
 ## Jalankan lokal
 1. Gunakan Node.js 18 atau lebih baru.
-2. Salin `.env.example` menjadi `.env` bila ingin mengatur environment.
-3. Jalankan `npm install`.
+2. Jalankan `npm install`.
+3. Salin `.env.example` menjadi `.env` jika ingin mengganti URL API.
 4. Jalankan `npm start`.
 5. Buka `http://localhost:3000`.
 
 ## Deploy
-Deploy sebagai aplikasi Node.js pada layanan hosting yang mendukung Node 18+. Atur `MLBB_API_BASE` dan `MLBB_API_KEY` di Environment Variables pada dashboard hosting. Jangan commit file `.env` atau menaruh key di frontend.
+Deploy sebagai aplikasi Node.js pada layanan hosting yang mendukung Node 18+. Build command tidak diperlukan; start command `npm start`. Port dibaca dari environment `PORT`.
 
-## API pihak ketiga
-Periksa dokumentasi penyedia, batas penggunaan, format autentikasi, dan lisensinya sebelum mengaktifkan integrasi. Jangan menganggap semua penyedia memakai header `x-api-key`.
-
-## Catatan
-NovaXML adalah proyek komunitas tidak resmi dan tidak berafiliasi dengan Moonton.
+## Catatan status
+Source code sudah tersedia di GitHub. Koneksi data dilakukan melalui backend saat aplikasi dijalankan. Keberhasilan respons live bergantung pada ketersediaan host Rone Arena dan belum bisa dinyatakan teruji dari repository saja. Website juga perlu di-deploy ke hosting sebelum punya URL publik aktif.
