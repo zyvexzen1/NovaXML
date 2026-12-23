@@ -27,7 +27,7 @@ app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, app: "NovaXML", apiConfigured: true, provider: "Rone Arena API", cacheSeconds: CACHE_MS / 1000 });
+  res.json({ ok: true, app: "NovaXML", proxyReady: true, provider: "Rone Arena API", cacheSeconds: CACHE_MS / 1000 });
 });
 
 app.get("/api/mlbb/*", async (req, res) => {
