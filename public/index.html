@@ -1,11 +1,61 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><title>NovaXML — MLBB Intelligence</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="app"><aside class="side"><div class="brand"><span class="logo">N</span><div><b>NOVAXML</b><small>MLBB INTELLIGENCE</small></div></div><nav id="nav"><button class="active" data-page="overview">Overview</button><button data-page="heroes">Hero Database</button><button data-page="meta">S43 Meta Center</button><button data-page="combos">Combo Meta</button><button data-page="account">Account Analysis</button><button data-page="player">Player Lookup</button></nav><div class="sidefoot">COMMUNITY PROJECT<br><span>Data live bergantung API</span></div></aside>
-<main><header><div><small class="eyebrow">MOBILE LEGENDS • ANALYTICS</small><h1 id="heading">Overview</h1></div><span class="status"><i></i> SYSTEM READY</span></header>
-<section id="overview" class="page show"><div class="hero"><div><span class="pill">NOVAXML / INTELLIGENCE</span><h2>Know the meta.<br><em>Play smarter.</em></h2><p>Ringkasan hero, strategi kombinasi, dan analisis koleksi dalam satu dashboard.</p><button class="primary" data-go="meta">Lihat Meta Center ↗</button></div><div class="orb">NX<span>43</span></div></div><div class="cards"><article><small>HERO DATABASE</small><b>Hero Explorer</b><p>Jelajahi role dan informasi hero.</p></article><article><small>META CENTER</small><b>Patch Overview</b><p>Catatan perubahan buff dan nerf.</p></article><article><small>STRATEGY</small><b>Combo Tier</b><p>Contoh kombinasi dan evaluasinya.</p></article></div><div class="panel"><div class="panelhead"><h3>API Connection</h3><span id="apiState" class="tag">Checking…</span></div><p id="apiInfo">Memeriksa status server…</p></div></section>
-<section id="heroes" class="page"><div class="panel"><h3>Hero Database</h3><p>Area katalog hero. Sambungkan endpoint katalog dari penyedia API untuk menampilkan data live.</p><div class="placeholder">HERO DATA • menunggu koneksi API</div></div></section>
-<section id="meta" class="page"><div class="panel"><div class="panelhead"><h3>S43 Meta Center</h3><span class="tag">PLACEHOLDER</span></div><p>Panel ini disiapkan untuk daftar buff, nerf, dan adjustment. Data patch resmi belum tersambung.</p><div class="tabs"><button class="selected">Buff</button><button>Nerf</button><button>Adjust</button></div><div class="placeholder">Data patch akan tampil setelah sumber patch yang valid dikonfigurasi.</div></div></section>
-<section id="combos" class="page"><div class="panel"><h3>Combo Meta</h3><p>Contoh strategi komposisi — bukan ranking live.</p><div class="combo"><span class="tier">S</span><div><b>Setup + Burst</b><p>Inisiasi area diikuti damage cepat. Kelebihan: kuat saat team fight. Kekurangan: bergantung koordinasi.</p></div></div><div class="combo"><span class="tier b">A</span><div><b>Pick-off + Objective</b><p>Fokus menangkap target terpisah. Kelebihan: membuka ruang objektif. Kekurangan: lebih sulit saat lawan bergerak rapat.</p></div></div></div></section>
-<section id="account" class="page"><div class="panel"><h3>Account Analysis</h3><p>Hitung ringkasan koleksi secara lokal. Jangan masukkan password atau kode verifikasi.</p><div class="formgrid"><label>Jumlah hero<input id="heroCount" type="number" min="0" value="30"></label><label>Jumlah skin<input id="skinCount" type="number" min="0" value="20"></label><label>Jumlah emblem max<input id="emblemCount" type="number" min="0" value="3"></label></div><button id="analyze" class="primary">Analisis koleksi</button><div id="accountResult" class="result">Isi jumlah koleksi lalu tekan analisis.</div></div></section>
-<section id="player" class="page"><div class="panel"><h3>Player Lookup</h3><p>Fitur pencarian pemain belum aktif karena endpoint publik dan format ID belum diverifikasi. Jangan masukkan kredensial akun.</p><div class="placeholder">PLAYER API • belum terhubung</div></div></section>
-<footer>NovaXML • Unofficial community dashboard. Not affiliated with Moonton.</footer></main></div><script src="/app.js"></script></body></html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f">
+<meta name="description" content="NovaXML — dashboard statistik hero, meta, dan strategi Mobile Legends.">
+<title>NovaXML — MLBB Intelligence</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><span class="logo">N</span><div><b>NOVAXML</b><small>MLBB INTELLIGENCE</small></div></div>
+ <nav id="nav">
+  <button class="active" data-page="overview"><span>◈</span> Overview</button>
+  <button data-page="heroes"><span>✧</span> Hero Database</button>
+  <button data-page="meta"><span>⌁</span> S43 Meta Center</button>
+  <button data-page="combos"><span>⌘</span> Combo Meta</button>
+  <button data-page="account"><span>▦</span> Account Analysis</button>
+  <button data-page="player"><span>◎</span> Player Lookup</button>
+ </nav>
+ <div class="sidefoot">COMMUNITY PROJECT<br><span>Unofficial • Data by Rone Arena</span></div>
+</aside>
+<main>
+<header><div><small class="eyebrow">MOBILE LEGENDS • ANALYTICS</small><h1 id="heading">Overview</h1></div><span class="status"><i></i><span id="serverState">CONNECTING</span></span></header>
+<section id="overview" class="page show">
+ <div class="hero"><div><span class="pill">NOVAXML / INTELLIGENCE</span><h2>Know the meta.<br><em>Play smarter.</em></h2><p>Data hero dan statistik publik, catatan patch Season 43, serta analisis komposisi tim.</p><button class="primary" data-go="meta">Buka Meta Center ↗</button></div><div class="orb">NX<span>43</span></div></div>
+ <div class="metricgrid"><article><small>PATCH LIVE</small><b>2.2.38</b><span>Season 43 • 16 Des 2026</span></article><article><small>HERO DATABASE</small><b id="heroTotal">—</b><span>Data dari API publik</span></article><article><small>API STATUS</small><b id="apiMetric">Checking</b><span id="apiSub">Rone Arena API</span></article></div>
+ <div class="panel"><div class="panelhead"><div><small class="eyebrow">LIVE STATISTICS</small><h3>Top Win Rate</h3></div><button class="ghost" id="refreshRank">Refresh ↻</button></div><div class="filters"><label>Rank<select id="rankFilter"><option value="all">All Rank</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option><option value="honor">Mythical Honor</option><option value="glory">Mythical Glory</option></select></label><label>Periode<select id="daysFilter"><option value="7">7 hari</option><option value="1">24 jam</option><option value="15">15 hari</option><option value="30">30 hari</option></select></label></div><div id="topRanks" class="ranklist"><div class="loading">Mengambil statistik live…</div></div><p class="source">Statistik berubah mengikuti data penyedia dan bukan jaminan performa pertandingan.</p></div>
+</section>
+<section id="heroes" class="page">
+ <div class="panel"><div class="panelhead"><div><small class="eyebrow">PUBLIC HERO DATA</small><h3>Hero Database</h3></div><span class="tag" id="heroStatus">LOADING</span></div>
+ <div class="filters"><label>Cari hero<input id="heroSearch" placeholder="Contoh: Miya, Fanny, Dori"></label><label>Role<select id="roleFilter"><option value="">Semua role</option><option>Tank</option><option>Fighter</option><option>Assassin</option><option>Mage</option><option>Marksman</option><option>Support</option></select></label></div>
+ <div id="heroGrid" class="herogrid"><div class="loading">Memuat hero…</div></div></div>
+</section>
+<section id="meta" class="page">
+ <div class="panel"><div class="panelhead"><div><small class="eyebrow">ORIGINAL SERVER • PATCH 2.2.38</small><h3>Season 43 Balance Center</h3></div><span class="tag">16 DEC 2026</span></div>
+ <div class="metaStats"><div><b>27</b><span>BUFF</span></div><div><b>7</b><span>NERF</span></div><div><b>6</b><span>ADJUST</span></div></div>
+ <div class="tabs"><button class="selected" data-meta="buff">Buff (27)</button><button data-meta="nerf">Nerf (7)</button><button data-meta="adjust">Adjust (6)</button></div>
+ <div id="metaList" class="metalist"></div>
+ <div class="note"><b>Perubahan sistem:</b> EXP siege minion di EXP Lane meningkat pada menit 2–5, EXP jungler dikurangi, Retribution disesuaikan, dan perlindungan area jungle lawan diperpanjang. Dampaknya: EXP laner lebih cepat mencapai level skill penting; rotasi jungle perlu menyesuaikan tempo.</div>
+ <p class="source">Sumber catatan patch: MLBBHub patch archive. Ringkasan komunitas; bukan API patch resmi Moonton.</p>
+ </div>
+ <div class="panel"><div class="panelhead"><h3>Live Tier Snapshot</h3><span class="tag">BASED ON WIN RATE</span></div><p>Tier di bawah dibuat dari urutan win rate statistik API untuk rank dan periode yang dipilih. Ini bukan tier list editorial.</p><div id="metaLiveRanks" class="ranklist"><div class="loading">Memuat statistik…</div></div></div>
+</section>
+<section id="combos" class="page">
+ <div class="panel"><small class="eyebrow">TEAM COMPOSITION</small><h3>Combo Meta & Counterplay</h3><p>Contoh pola komposisi. Efektivitas tetap bergantung draft, role, patch, dan koordinasi tim.</p>
+ <div class="combo"><span class="tier">S</span><div><b>Hard Engage + Area Burst</b><p><strong>Susunan:</strong> Tank inisiator + Mage burst area + Marksman DPS + Fighter follow-up + Support.</p><p><strong>Kelebihan:</strong> kuat saat team fight objektif dan dapat menghukum lawan yang berkumpul.</p><p><strong>Kekurangan:</strong> rentan terhadap disengage, purify, dan poke sebelum engage.</p></div></div>
+ <div class="combo"><span class="tier">A</span><div><b>Pick-off + Objective Control</b><p><strong>Susunan:</strong> Assassin pick-off + Roamer CC + Mid rotasi cepat + Jungler secure objektif + EXP tahan lane.</p><p><strong>Kelebihan:</strong> menciptakan keunggulan jumlah pemain sebelum Turtle atau Lord.</p><p><strong>Kekurangan:</strong> sulit menembus formasi rapat dan butuh visi map.</p></div></div>
+ <div class="combo"><span class="tier">A</span><div><b>Frontline + Sustained Damage</b><p><strong>Susunan:</strong> Dua frontline + Marksman scaling + Mage utility + Jungler konsisten.</p><p><strong>Kelebihan:</strong> team fight panjang dan perlindungan backline.</p><p><strong>Kekurangan:</strong> rentan terhadap anti-heal, kiting, dan burst terfokus.</p></div></div>
+ <div class="note">Tier combo ini adalah panduan komposisi umum, bukan hasil statistik otomatis atau jaminan menang. Hero individual dan counter dapat dilihat di Hero Database.</div>
+ </div>
+</section>
+<section id="account" class="page">
+ <div class="panel"><h3>Account Collection Analysis</h3><p>Masukkan jumlah koleksi secara manual. NovaXML tidak meminta password, OTP, atau kode verifikasi dan tidak menghitung harga jual akun.</p>
+ <div class="formgrid"><label>Jumlah hero<input id="heroCount" type="number" min="0" value="30"></label><label>Jumlah skin<input id="skinCount" type="number" min="0" value="20"></label><label>Jumlah emblem max<input id="emblemCount" type="number" min="0" value="3"></label></div>
+ <button id="analyze" class="primary">Analisis koleksi</button><div id="accountResult" class="result">Isi jumlah koleksi lalu tekan analisis.</div></div>
+</section>
+<section id="player" class="page">
+ <div class="panel"><h3>Player Lookup</h3><span class="tag">BELUM TERSEDIA</span><p>Data profil, statistik pribadi, dan riwayat pertandingan membutuhkan proses login resmi berbasis kode verifikasi dalam game dan token akun. NovaXML tidak mengumpulkan kode tersebut atau menyimpan sesi akun. Karena itu, lookup pemain pribadi belum diaktifkan.</p><div class="placeholder">ACCOUNT-SAFE MODE • PUBLIC HERO DATA ONLY</div></div>
+</section>
+<footer>NovaXML • Unofficial community dashboard • Data from <a href="https://arena.rone.dev" target="_blank" rel="noreferrer">Rone Arena API</a>. Game data © Moonton. Not affiliated with Moonton.</footer>
+</main></div><script src="/app.js"></script></body></html>
