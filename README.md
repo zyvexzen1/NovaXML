@@ -1,34 +1,19 @@
-# NovaXML
+# ZYVEX SHINBI ANIMATION STUDIO PRO
 
-Dashboard komunitas Mobile Legends dengan backend Node.js, UI responsif, statistik hero publik, dan patch notes dinamis.
+Claude plugin/Skill untuk merencanakan produksi animasi supernatural original, cinematic, POV, dan video biasa.
 
-## Fitur
-- Statistik win rate, pick rate, dan ban rate dengan filter rank dan periode.
-- Katalog hero publik dengan pencarian nama/role dan detail hero.
-- Patch Center membaca daftar versi dan perubahan hero dari endpoint patch notes.
-- Combo Meta editorial dengan kelebihan dan kekurangan yang diberi label sebagai panduan umum.
-- Collection Analysis lokal di browser.
-- Pemeriksaan backend dan pemeriksaan koneksi provider secara terpisah.
-- Cache API 2 menit dan fallback host provider.
+## Download
+Setiap push ke branch `main` menjalankan workflow **Build Claude Skill ZIP**. ZIP siap pasang tersedia sebagai artifact pada halaman Actions setelah workflow selesai.
 
-## API dan keamanan
-Menggunakan Rone Arena API, layanan komunitas tidak resmi. Endpoint data publik tidak memerlukan API key pengguna. NovaXML tidak meminta password, OTP, kode verifikasi, atau token akun. Player Lookup pribadi sengaja tidak diaktifkan.
+## Struktur
+- `.claude-plugin/plugin.json` — manifest plugin.
+- `skills/zyvex-animation-director/SKILL.md` — Master Engine dan alur produksi.
+- `skills/zyvex-video-analyzer/SKILL.md` — analisis referensi video/link.
+- `skills/zyvex-youtube-creator/SKILL.md` — paket publikasi YouTube.
+- `references/` — engine matrix, template storyboard, QA, dan panduan.
+ 
+## Catatan kemampuan
+Skill ini memberi instruksi kerja, format, checklist, dan template. Skill tidak membawa renderer 3D mandiri atau menjamin akses ke semua tautan video. Analisis hanya boleh menyebut detail yang benar-benar dapat diakses; jika link tidak terbuka, gunakan file upload atau screenshot. Tidak ada klaim upload YouTube otomatis tanpa integrasi yang sesuai.
 
-Kredit: Data from Rone Arena API. Game data © Moonton. NovaXML tidak berafiliasi dengan Moonton. Patuhi ketentuan penggunaan API penyedia, termasuk batas request dan aturan penggunaan komersial.
-
-## Jalankan lokal
-1. Gunakan Node.js 18 atau lebih baru.
-2. Jalankan `npm install`.
-3. Opsional: salin `.env.example` ke `.env` untuk mengganti `MLBB_API_BASE`.
-4. Jalankan `npm start`.
-5. Buka `http://localhost:3000`.
-
-## Deploy ke Render
-1. Buka Render dan pilih **New → Blueprint**.
-2. Hubungkan repository `zyvexzen1/NovaXML`.
-3. Render membaca `render.yaml`, lalu deploy service.
-4. Setelah deploy, buka URL yang diberikan Render.
-5. Periksa `/api/health` untuk status backend dan `/api/health/upstream` untuk tes provider.
-
-## Status
-Source code dan konfigurasi deploy tersedia di repository. Website baru online setelah pemilik repository menghubungkannya ke hosting. Respons API live bergantung pada ketersediaan Rone Arena dan harus diverifikasi setelah deploy.
+## Lisensi
+Dokumentasi dan template baru di repositori ini: MIT. Lisensi ini tidak mencakup merek, karakter, musik, atau aset pihak ketiga.

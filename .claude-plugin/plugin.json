@@ -1,0 +1,17 @@
+{
+  "name": "zyvex-shinbi-animation-studio-pro",
+  "version": "1.0.0",
+  "description": "Master workflow for original supernatural animation, cinematic/POV videos, reference analysis, and YouTube publishing.",
+  "author": {
+    "name": "Zyvex"
+  },
+  "license": "MIT",
+  "keywords": [
+    "animation",
+    "supernatural",
+    "cinematic",
+    "pov",
+    "youtube",
+    "video-analysis"
+  ]
+}

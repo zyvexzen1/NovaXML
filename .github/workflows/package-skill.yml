@@ -1,0 +1,53 @@
+name: Build Claude Skill ZIP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate plugin and skills
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .claude-plugin/plugin.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path(".claude-plugin/plugin.json").read_text())
+          assert manifest["name"] == "zyvex-shinbi-animation-studio-pro"
+          skills = list(Path("skills").glob("*/SKILL.md"))
+          assert len(skills) >= 3, f"Expected >=3 SKILL.md files, found {len(skills)}"
+          for p in skills:
+              text = p.read_text()
+              assert text.startswith("---\n") and "\nname:" in text and "\ndescription:" in text, f"Invalid frontmatter: {p}"
+          print(f"Validated {len(skills)} skills")
+          PY
+
+      - name: Build ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -qr dist/zyvex-shinbi-animation-studio-pro.zip \
+            .claude-plugin skills references README.md LICENSE
+          size=$(stat -c%s dist/zyvex-shinbi-animation-studio-pro.zip)
+          echo "ZIP_SIZE_BYTES=$size"
+          test "$size" -le 5242880
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zyvex-shinbi-animation-studio-pro
+          path: dist/zyvex-shinbi-animation-studio-pro.zip
+          if-no-files-found: error
+          retention-days: 30
