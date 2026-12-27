@@ -26,8 +26,8 @@ jobs:
           skills = list(Path("skills").glob("*/SKILL.md"))
           assert len(skills) >= 4, f"Expected >=4 SKILL.md files, found {len(skills)}"
           for p in skills:
-              content = p.read_text()
-              assert content.startswith("---\\n") and "\\nname:" in content and "\\ndescription:" in content, f"Invalid frontmatter: {p}"
+              lines = p.read_text().splitlines()
+              assert lines[0] == "---" and "name:" in lines and "description:" in lines, f"Invalid frontmatter: {p}"
           print(f"Validated {len(skills)} skills")
           PY
       - name: Build ZIP

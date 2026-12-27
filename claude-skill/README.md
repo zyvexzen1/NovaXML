@@ -1,16 +1,19 @@
 # ZYVEX SHINBI ANIMATION STUDIO PRO
 
-Claude plugin/skills package for planning original 2D and 3D animation, cinematic/POV videos, reference analysis, and YouTube publishing.
+Claude plugin/Skill untuk merencanakan produksi animasi supernatural original, cinematic, POV, dan video biasa.
 
-## Included
-- Master animation director
-- Dedicated 2D animation engine
-- Video reference analyzer
-- YouTube creator workflow
-- Engine matrix, storyboard template, project intake, and QA checklist
+## Download
+Setiap push ke branch `main` menjalankan workflow **Build Claude Skill ZIP**. ZIP siap pasang tersedia sebagai artifact pada halaman Actions setelah workflow selesai.
 
-## Install
-Add this folder as a Claude Code plugin or copy the skill folders into your Claude skills directory, following the current Claude documentation for your environment.
+## Struktur
+- `.claude-plugin/plugin.json` — manifest plugin.
+- `skills/zyvex-animation-director/SKILL.md` — Master Engine dan alur produksi.
+- `skills/zyvex-video-analyzer/SKILL.md` — analisis referensi video/link.
+- `skills/zyvex-youtube-creator/SKILL.md` — paket publikasi YouTube.
+- `references/` — engine matrix, template storyboard, QA, dan panduan.
+ 
+## Catatan kemampuan
+Skill ini memberi instruksi kerja, format, checklist, dan template. Skill tidak membawa renderer 3D mandiri atau menjamin akses ke semua tautan video. Analisis hanya boleh menyebut detail yang benar-benar dapat diakses; jika link tidak terbuka, gunakan file upload atau screenshot. Tidak ada klaim upload YouTube otomatis tanpa integrasi yang sesuai.
 
-## Important
-The package provides instructions, production templates, and prompts. It does not bundle a renderer, paid service, 3D/2D asset library, or promise automatic video export. Use only tools and assets actually available to you.
+## Lisensi
+Dokumentasi dan template baru di repositori ini: MIT. Lisensi ini tidak mencakup merek, karakter, musik, atau aset pihak ketiga.
