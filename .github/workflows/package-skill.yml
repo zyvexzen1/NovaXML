@@ -14,7 +14,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Validate plugin and skills
         shell: bash
         run: |
@@ -29,21 +28,18 @@ jobs:
           assert len(skills) >= 3, f"Expected >=3 SKILL.md files, found {len(skills)}"
           for p in skills:
               text = p.read_text()
-              assert text.startswith("---\n") and "\nname:" in text and "\ndescription:" in text, f"Invalid frontmatter: {p}"
+              assert text.startswith("---\\n") and "\\nname:" in text and "\\ndescription:" in text, f"Invalid frontmatter: {p}"
           print(f"Validated {len(skills)} skills")
           PY
-
       - name: Build ZIP
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr dist/zyvex-shinbi-animation-studio-pro.zip \
-            .claude-plugin skills references README.md LICENSE
+          zip -qr dist/zyvex-shinbi-animation-studio-pro.zip .claude-plugin skills references claude-skill/README.md LICENSE
           size=$(stat -c%s dist/zyvex-shinbi-animation-studio-pro.zip)
           echo "ZIP_SIZE_BYTES=$size"
           test "$size" -le 5242880
-
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
